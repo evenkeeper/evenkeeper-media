@@ -1,7 +1,7 @@
 name: Import Higgsfield videos
 
 # Downloads every video listed in .github/hg-videos.txt ("URL file_name" per line)
-# into media/ and commits them to this branch. Files that already exist are skipped,
+# into media/HG/ and commits them to this branch. Files that already exist are skipped,
 # so adding new lines to the list and pushing imports only the new videos.
 
 on:
@@ -29,6 +29,7 @@ jobs:
       - name: Download, commit and push in batches of 10
         run: |
           set -euo pipefail
+          mkdir -p media/HG
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           push_batch() {
@@ -43,11 +44,11 @@ jobs:
           while read -r url name; do
             [ -z "${url:-}" ] && continue
             case "$name" in *_HG.mp4) ;; *) echo "skip bad name: $name"; continue ;; esac
-            [ -f "media/$name" ] && continue
-            curl -fsSL --retry 4 --retry-delay 3 -o "media/$name" "$url"
-            git add "media/$name"
+            [ -f "media/HG/$name" ] && continue
+            curl -fsSL --retry 4 --retry-delay 3 -o "media/HG/$name" "$url"
+            git add "media/HG/$name"
             added=$((added+1)); pending=$((pending+1))
-            echo "added media/$name ($(du -h "media/$name" | cut -f1))"
+            echo "added media/HG/$name ($(du -h "media/HG/$name" | cut -f1))"
             if [ "$pending" -ge 10 ]; then push_batch; pending=0; fi
           done < .github/hg-videos.txt
           if [ "$pending" -gt 0 ]; then push_batch; fi
